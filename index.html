@@ -1017,7 +1017,8 @@
 
   function startVoice() {
     if (!voice || voiceDead || voiceMuted || voiceStarting) return;
-    if (!voice.paused) return; /* already playing: never start a second copy */
+    /* never start a second copy, but do retry when a previous play got stuck */
+    if (!voice.paused && voiceStarted) return;
     voiceStarting = true;
     var p = voice.play();
     if (p && typeof p.then === 'function') {
@@ -1045,7 +1046,8 @@
 
   function startSong() {
     if (!song || songDead || songMuted || songStarting) return;
-    if (!song.paused) return;
+    /* never start a second copy, but do retry when a previous play got stuck */
+    if (!song.paused && songStarted) return;
     songStarting = true;
     var p = song.play();
     if (p && typeof p.then === 'function') {
@@ -1177,7 +1179,7 @@
     var playing = !song.paused && !songMuted && songStarted;
     /* keep asking for autoplay until the browser really plays */
     if (!songStarted && !songMuted && !autoMuted) {
-      if (!song.paused && song.currentTime < 0.5 && song.readyState >= 2) {
+      if (!song.paused && song.currentTime < 0.5) {
         try { song.pause(); } catch (err) {}
       }
       if (song.paused) startSong();
