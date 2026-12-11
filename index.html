@@ -627,7 +627,8 @@
   /* build start/end for every line: real stamps if we have them, else weighted by character count */
   function buildLyricMap() {
     if (!RAW_LYRICS.length) return;
-    var dur = (song && isFinite(song.duration) && song.duration > 0) ? song.duration : 0;
+    /* the real length of the track, used if the browser has not told us yet */
+    var dur = (song && isFinite(song.duration) && song.duration > 0) ? song.duration : 207.4;
     var stamped = true;
     for (var i = 0; i < RAW_LYRICS.length; i++) {
       if (RAW_LYRICS[i].stamp === null) { stamped = false; break; }
@@ -1119,6 +1120,8 @@
     song.addEventListener('error', songFailed);
     song.addEventListener('loadedmetadata', buildLyricMap);
     song.addEventListener('durationchange', buildLyricMap);
+    song.addEventListener('canplay', buildLyricMap);
+    song.addEventListener('playing', buildLyricMap);
     song.addEventListener('timeupdate', function () {
       if (!song.paused) lastSongPos = song.currentTime;
     });
@@ -1162,6 +1165,25 @@
   } else {
     songFailed();
   }
+
+  /* watchdog: if a browser event was missed, put the lyrics back within half a second */
+  window.setInterval(function () {
+    if (!song || songDead) return;
+    var playing = !song.paused && !songMuted;
+    var notStarted = song.paused && !songMuted && song.currentTime < 0.5;
+    if (playing || notStarted) {
+      if (!lyricMap.length) buildLyricMap();
+      if (!lyricMap.length) return;
+      if (!capOn) {
+        setCapsule(true);
+        if (!playing) renderWaiting();   /* song still blocked: show the first line */
+      }
+      if (playing && lyricRaf === null) startLyricLoop();
+    } else if (capOn) {
+      setCapsule(false);
+      stopLyricLoop();
+    }
+  }, 500);
 
   document.addEventListener('visibilitychange', function () {
     if (!song || songDead) return;
