@@ -1193,6 +1193,7 @@
     voiceBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       if (voiceDead) return;
+      if (autoMuted) { unlockSound(); updateCluster(); return; } /* first press turns sound on */
       voiceMuted = !voiceMuted;
       if (voiceMuted) {
         clearVoiceGap();
@@ -1215,6 +1216,7 @@
     songBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       if (songDead) return;
+      if (autoMuted) { unlockSound(); updateCluster(); return; } /* first press turns sound on */
       songMuted = !songMuted;
       if (songMuted) {
         if (song) song.pause();
@@ -1234,7 +1236,7 @@
   }
 
   /* the first touch, key or scroll turns the sound on and starts both tracks */
-  ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(function (type) {
+  ['pointerdown', 'mousedown', 'pointerup', 'touchend', 'click', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(function (type) {
     document.addEventListener(type, function () {
       unlockSound();
       startVoice();
