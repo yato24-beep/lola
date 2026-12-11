@@ -1028,6 +1028,8 @@
         updateVoiceLevel(0);
       }).catch(function () {
         voiceStarting = false;
+        /* a blocked play can leave the element "unpaused" but silent: reset it */
+        try { voice.pause(); } catch (err) {}
         if (!autoMuted && !voiceMuted) {
           autoMuted = true;
           applyMuteState();
@@ -1060,6 +1062,8 @@
         updateVoiceLevel(0);
       }).catch(function () {
         songStarting = false;
+        /* a blocked play can leave the element "unpaused" but silent: reset it */
+        try { song.pause(); } catch (err) {}
         /* the browser wants a touch first: start silent, sound comes on later */
         if (!autoMuted && !songMuted) {
           autoMuted = true;
@@ -1114,9 +1118,15 @@
     song.addEventListener('loadedmetadata', buildLyricMap);
     song.addEventListener('durationchange', buildLyricMap);
     song.addEventListener('canplay', buildLyricMap);
-    song.addEventListener('playing', buildLyricMap);
+    song.addEventListener('playing', function () {
+      songStarted = true;
+      buildLyricMap();
+    });
     song.addEventListener('timeupdate', function () {
-      if (!song.paused) lastSongPos = song.currentTime;
+      if (!song.paused) {
+        lastSongPos = song.currentTime;
+        if (song.currentTime > 0) songStarted = true;
+      }
       if (!song.paused && !songMuted) lyricTick();
     });
     song.addEventListener('seeked', function () {
@@ -1162,9 +1172,14 @@
   /* watchdog: if a browser event was missed, put the lyrics back within half a second */
   window.setInterval(function () {
     if (!song || songDead) return;
-    var playing = !song.paused && !songMuted;
-    /* keep asking for autoplay until the browser says yes */
-    if (!playing && !songMuted && !songStarted && song.currentTime < 0.5) startSong();
+    var playing = !song.paused && !songMuted && songStarted;
+    /* keep asking for autoplay until the browser really plays */
+    if (!songStarted && !songMuted) {
+      if (!song.paused && song.currentTime < 0.5 && song.readyState >= 2) {
+        try { song.pause(); } catch (err) {}
+      }
+      if (song.paused) startSong();
+    }
     if (!voiceStarted && !voiceMuted && !voiceDead) startVoice();
     if (playing) {
       if (!lyricMap.length) buildLyricMap();
