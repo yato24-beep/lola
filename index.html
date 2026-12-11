@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THANK YOU LOLA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FF3EA5;--yellow:#FFE34D;--lime:#B4FF39;--cyan:#35E7FF;
+    --purple:#7B5CFF;--cream:#FFF8E7;--ink:#14121A;
+    --display:"Baloo 2",system-ui,sans-serif;
+    --label:"Space Grotesk",system-ui,sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{overflow-x:hidden}
+  body{margin:0;padding-bottom:110px;background:var(--cream);color:var(--ink);font-family:var(--label);-webkit-font-smoothing:antialiased}
+  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+  button{font:inherit;color:inherit;touch-action:manipulation}
+  button:focus-visible{outline:4px dashed var(--purple);outline-offset:5px}
+
+  /* ---------- background ---------- */
+  .bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.7;will-change:transform;animation:drift 26s ease-in-out infinite alternate}
+  .blob--1{width:52vw;height:52vw;min-width:320px;min-height:320px;left:-10vw;top:-8vh;background:radial-gradient(circle at 40% 40%,var(--pink),rgba(255,62,165,0))}
+  .blob--2{width:48vw;height:48vw;min-width:300px;min-height:300px;right:-12vw;top:6vh;background:radial-gradient(circle at 50% 50%,var(--cyan),rgba(53,231,255,0));animation-duration:32s;animation-delay:-8s}
+  .blob--3{width:56vw;height:56vw;min-width:340px;min-height:340px;left:4vw;bottom:-16vh;background:radial-gradient(circle at 50% 50%,var(--lime),rgba(180,255,57,0));animation-duration:38s;animation-delay:-14s}
+  .blob--4{width:44vw;height:44vw;min-width:280px;min-height:280px;right:-8vw;bottom:-6vh;background:radial-gradient(circle at 50% 50%,var(--yellow),rgba(255,227,77,0));animation-duration:30s;animation-delay:-20s}
+  .blob--5{width:36vw;height:36vw;min-width:240px;min-height:240px;left:38%;top:38%;background:radial-gradient(circle at 50% 50%,var(--purple),rgba(123,92,255,0));animation-duration:44s;opacity:.5;animation-delay:-4s}
+  .grid{position:absolute;inset:0;background-image:radial-gradient(var(--ink) 1.3px,transparent 1.4px);background-size:26px 26px;opacity:.13;-webkit-mask-image:radial-gradient(circle at 50% 30%,#000 35%,rgba(0,0,0,.35) 100%);mask-image:radial-gradient(circle at 50% 30%,#000 35%,rgba(0,0,0,.35) 100%)}
+  @keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(6vw,4vh,0) scale(1.18)}}
+
+  /* ---------- audio cluster (voice + song) ---------- */
+  .cluster{position:fixed;top:14px;right:14px;z-index:10000;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .cluster[hidden]{display:none}
+  .snd{position:relative;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:50%;border:3px solid var(--ink);background:var(--cream);color:var(--ink);font-size:19px;line-height:1;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:background-color .15s,box-shadow .15s,transform .1s,filter .15s}
+  .snd[hidden]{display:none}
+  .snd:hover{background:var(--yellow);box-shadow:6px 6px 0 var(--pink);transform:translate(-1px,-1px)}
+  .snd:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+  .snd:focus-visible{outline:4px dashed var(--purple);outline-offset:4px}
+  .snd .ico{position:relative;display:block;line-height:1}
+  .snd.is-muted{background:#EDE6D6;filter:grayscale(1)}
+  .snd.is-muted .ico{opacity:.45}
+  .snd.is-muted .ico::after{content:"";position:absolute;left:-5px;right:-5px;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:var(--ink);transform:rotate(-40deg)}
+  .snd::before{content:attr(data-tip);position:absolute;right:calc(100% + 9px);top:50%;transform:translateY(-50%) rotate(-2deg);padding:4px 9px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--cream);font-family:var(--label);font-weight:700;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;line-height:1.2;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+  .snd:hover::before,.snd:focus-visible::before{opacity:1}
+
+  .chip{position:fixed;top:122px;right:14px;z-index:9000;display:inline-flex;align-items:center;gap:6px;max-width:calc(100vw - 28px);padding:9px 14px;border:3px solid var(--ink);border-radius:999px;background:var(--pink);color:var(--cream);font-family:var(--label);font-weight:700;font-size:.8rem;cursor:pointer;box-shadow:3px 3px 0 var(--ink);animation:chipPulse 1.5s ease-in-out infinite}
+  .chip[hidden]{display:none}
+  .chip:hover{background:var(--purple)}
+  .chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .chip:focus-visible{outline:4px dashed var(--purple);outline-offset:4px}
+  @keyframes chipPulse{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.04)}}
+
+  /* ---------- floating scroll hint ---------- */
+  .scroll-hint{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:950;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border:3px solid var(--ink);border-radius:999px;background:var(--cream);color:var(--ink);font-family:var(--label);font-weight:700;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:4px 4px 0 var(--pink);transform:translateX(-50%) rotate(-2deg);animation:hintBob 2.6s ease-in-out infinite;transition:opacity .3s,visibility .3s,bottom .3s,background-color .15s,box-shadow .15s}
+  .scroll-hint .arrow{font-size:1.05rem;line-height:1;animation:hintArrow 1.4s ease-in-out infinite}
+  .scroll-hint:hover{background:var(--yellow);box-shadow:6px 6px 0 var(--purple)}
+  .scroll-hint:active{background:var(--lime)}
+  .scroll-hint:focus-visible{outline:4px dashed var(--purple);outline-offset:4px}
+  .scroll-hint.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+  body.karaoke-on .scroll-hint{bottom:calc(124px + env(safe-area-inset-bottom))}
+  @keyframes hintBob{0%,100%{transform:translateX(-50%) rotate(-2deg) translateY(0)}50%{transform:translateX(-50%) rotate(-2deg) translateY(-7px)}}
+  @keyframes hintArrow{0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}
+
+  /* ---------- hero ---------- */
+  #page{position:relative}
+  main{position:relative;z-index:1}
+  .hero{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:88svh;padding:clamp(88px,12vh,132px) 16px clamp(22px,4vh,44px);text-align:center}
+  .hero-title{margin:0;width:100%;display:flex;flex-direction:column;align-items:center;transform-origin:center center}
+  .hero-top{display:block;font-family:var(--display);font-weight:800;font-size:clamp(2.4rem,8.6vw,6rem);line-height:.92;letter-spacing:.01em;color:var(--ink);text-shadow:4px 4px 0 var(--pink);transform:rotate(-1.6deg);margin-bottom:clamp(6px,1.4vw,20px)}
+  .hero-lola{display:flex;align-items:flex-end;justify-content:center;font-family:var(--display);font-weight:800;font-size:clamp(5rem,31vw,24rem);line-height:.8;letter-spacing:-.03em;transform:rotate(-1.4deg)}
+  .ltr{position:relative;display:inline-block;color:var(--ink);-webkit-text-stroke:clamp(6px,1.2vw,12px) var(--ink);filter:drop-shadow(clamp(4px,.75vw,10px) clamp(4px,.75vw,10px) 0 var(--ink))}
+  .ltr::after{content:attr(data-ch);position:absolute;left:0;top:0;background-image:linear-gradient(160deg,var(--g1),var(--g2));background-size:220% 220%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;pointer-events:none;animation:shimmer 7s ease-in-out infinite}
+  .ltr:nth-child(2)::after{animation-delay:-1.7s}
+  .ltr:nth-child(3)::after{animation-delay:-3.4s}
+  .ltr:nth-child(4)::after{animation-delay:-5.1s}
+  @keyframes shimmer{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
+  .ltr:nth-child(1){--g1:#FF3EA5;--g2:#FFE34D}
+  .ltr:nth-child(2){--g1:#FFE34D;--g2:#B4FF39}
+  .ltr:nth-child(3){--g1:#B4FF39;--g2:#35E7FF}
+  .ltr:nth-child(4){--g1:#35E7FF;--g2:#7B5CFF}
+  .hero-title.beat .hero-top,.hero-title.beat .ltr{animation:beat 1.35s ease-in-out infinite}
+  .hero-title.beat .ltr:nth-child(2){animation-delay:.1s}
+  .hero-title.beat .ltr:nth-child(3){animation-delay:.2s}
+  .hero-title.beat .ltr:nth-child(4){animation-delay:.3s}
+  @keyframes beat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .ltr.pop{animation:letterPop .62s cubic-bezier(.25,1.4,.4,1)}
+  @keyframes letterPop{0%{transform:translateY(0) rotate(0) scale(1)}35%{transform:translateY(-20px) rotate(-7deg) scale(1.16)}65%{transform:translateY(5px) rotate(4deg) scale(.97)}100%{transform:translateY(0) rotate(0) scale(1)}}
+  .hero-title.mega{animation:megaZoom 1.05s cubic-bezier(.2,1.3,.4,1)}
+  @keyframes megaZoom{0%{transform:scale(1)}25%{transform:scale(1.13) rotate(-1.2deg)}60%{transform:scale(1.02) rotate(1.2deg)}100%{transform:scale(1)}}
+  .hero-lola.is-thank .ltr{--g1:#FF3EA5;--g2:#FFE34D;animation:lolaThank .4s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes lolaThank{0%{transform:scale(1)}45%{transform:scale(1.06) rotate(-1.4deg)}100%{transform:scale(1)}}
+
+  /* ---------- ribbons ---------- */
+  .ribbons{position:relative;z-index:2;width:106%;margin-left:-3%;padding-block:clamp(18px,3vw,34px)}
+  .ribbon{overflow:hidden;padding:clamp(7px,1.1vw,12px) 0;border-top:4px solid var(--ink);border-bottom:4px solid var(--ink)}
+  .ribbon--1{background:var(--pink);color:var(--cream);transform:rotate(-2.2deg)}
+  .ribbon--2{background:var(--yellow);color:var(--ink);transform:rotate(1.6deg);margin-top:-8px}
+  .track{display:flex;width:max-content;animation:marquee 28s linear infinite;will-change:transform}
+  .ribbon--2 .track{animation-direction:reverse;animation-duration:32s}
+  .group{display:flex;flex:0 0 auto}
+  .ri{display:inline-flex;align-items:center;gap:.45em;padding-right:1.3em;white-space:nowrap;font-family:var(--display);font-weight:800;font-size:clamp(1.15rem,2.7vw,1.9rem);letter-spacing:.03em}
+  .ri b{font-weight:800;font-size:.8em;transform:translateY(-.04em)}
+  @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ---------- gallery ---------- */
+  .gallery-wrap{padding:clamp(46px,7vw,92px) 16px clamp(20px,3vw,34px)}
+  .gallery{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:clamp(16px,3vw,40px);max-width:1120px;margin:0 auto}
+  .polaroid{--rot:0deg;--fallback:var(--cyan);flex:0 0 auto;width:clamp(150px,30vw,282px);padding:11px 11px 0;display:block;background:#FFFDF3;border:4px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--ink);cursor:pointer;transform:rotate(var(--rot));transition:transform .26s cubic-bezier(.2,1.5,.4,1),box-shadow .26s;position:relative;z-index:1}
+  .polaroid .frame{display:block;position:relative;aspect-ratio:4/5;overflow:hidden;border:3px solid var(--ink);border-radius:12px;background:var(--fallback)}
+  .polaroid img{display:block;width:100%;height:100%;object-fit:cover}
+  .polaroid .fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:10px;text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(.85rem,1.7vw,1.15rem);line-height:1.1;color:var(--ink);text-shadow:1px 1px 0 rgba(255,248,231,.75)}
+  .polaroid.no-img .frame img{display:none}
+  .polaroid.no-img .fallback{display:flex}
+  .polaroid .cap{display:block;padding:10px 2px 14px;font-family:var(--display);font-weight:700;font-size:clamp(1rem,1.7vw,1.32rem);line-height:1.1;text-align:center;transform:rotate(-1.6deg);text-decoration:underline wavy var(--pink) 3px;text-underline-offset:7px}
+  @media (hover:hover){
+    .polaroid:hover,.polaroid:focus-visible{transform:rotate(0deg) translateY(-14px) scale(1.06);box-shadow:13px 15px 0 var(--ink);z-index:6}
+  }
+  .polaroid.wiggle{animation:wiggle .62s ease-in-out}
+  @keyframes wiggle{0%,100%{transform:rotate(var(--rot)) scale(1)}18%{transform:rotate(calc(var(--rot) - 6deg)) translateY(-10px) scale(1.05)}38%{transform:rotate(calc(var(--rot) + 6deg)) scale(1.05)}58%{transform:rotate(calc(var(--rot) - 4deg)) scale(1.02)}78%{transform:rotate(calc(var(--rot) + 4deg)) scale(1.02)}}
+  .polaroid.mega-bounce{animation:megaBounce 1.1s ease-in-out both;animation-delay:var(--d,0ms)}
+  @keyframes megaBounce{0%,100%{transform:rotate(var(--rot)) translateY(0) scale(1)}25%{transform:rotate(calc(var(--rot) * -1)) translateY(-30px) scale(1.05)}50%{transform:rotate(var(--rot)) translateY(0) scale(.98)}75%{transform:rotate(calc(var(--rot) * 1.4)) translateY(-12px) scale(1.02)}}
+  .polaroid.hop{animation:cardHop .6s cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--hd,0ms)}
+  @keyframes cardHop{0%,100%{transform:rotate(var(--rot)) translateY(0)}35%{transform:rotate(var(--rot)) translateY(-14px)}70%{transform:rotate(var(--rot)) translateY(2px)}}
+
+  /* ---------- cta + footer ---------- */
+  .cta-wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:clamp(14px,2.4vw,22px);padding:clamp(34px,6vw,74px) 16px clamp(30px,5vw,58px);text-align:center}
+  .cta-holder{display:inline-block;transform-origin:center;animation:nudge 5.4s ease-in-out infinite}
+  @keyframes nudge{0%,86%,100%{transform:rotate(0) translateY(0) scale(1)}89%{transform:rotate(-2deg) translateY(-3px) scale(1.02)}92%{transform:rotate(1.6deg) translateY(0) scale(1)}95%{transform:rotate(-.6deg) translateY(-1px) scale(1)}}
+  .cta{position:relative;display:inline-block;padding:clamp(16px,2.4vw,24px) clamp(22px,4vw,48px);border:4px solid var(--ink);border-radius:26px;background:linear-gradient(120deg,var(--yellow) 0%,var(--pink) 100%);color:var(--ink);font-family:var(--display);font-weight:800;font-size:clamp(1.25rem,3.4vw,2.4rem);line-height:1.05;text-transform:uppercase;cursor:pointer;transform:rotate(-1.5deg);box-shadow:10px 10px 0 var(--ink);transition:transform .16s cubic-bezier(.2,1.4,.4,1),box-shadow .16s,filter .16s}
+  .cta:hover{transform:rotate(1.4deg) translate(-2px,-4px);box-shadow:14px 16px 0 var(--ink);filter:saturate(1.15)}
+  .cta:active{transform:rotate(0deg) translate(6px,6px);box-shadow:2px 2px 0 var(--ink)}
+  .cta.pressed{animation:ctaPress .38s ease}
+  @keyframes ctaPress{0%{transform:rotate(0) scale(1)}45%{transform:rotate(-2deg) scale(.94)}100%{transform:rotate(-1.5deg) scale(1)}}
+  .count{display:inline-block;margin:0;padding:7px 15px;border:3px solid var(--ink);border-radius:999px;background:var(--cream);box-shadow:4px 4px 0 var(--ink);font-family:var(--label);font-weight:700;font-size:clamp(.8rem,1.5vw,1rem);letter-spacing:.05em;transform:rotate(1.2deg)}
+  .count #countNum{display:inline-block;min-width:1.2em;background:var(--lime);border-radius:6px;padding:0 .3em}
+  .count.bump{animation:countBump .42s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes countBump{0%{transform:rotate(1.2deg) scale(1)}45%{transform:rotate(-1.6deg) scale(1.14)}100%{transform:rotate(1.2deg) scale(1)}}
+  .made{position:relative;z-index:2;margin:0;padding:0 16px clamp(34px,5vw,54px);text-align:center;font-family:var(--label);font-weight:500;font-size:clamp(.78rem,1.4vw,.95rem);letter-spacing:.08em;color:rgba(20,18,26,.78)}
+
+  /* ---------- fx ---------- */
+  #confetti{position:fixed;inset:0;width:100%;height:100%;z-index:800;pointer-events:none}
+  #fx{position:fixed;inset:0;z-index:850;pointer-events:none;overflow:hidden}
+  .note{position:absolute;left:0;top:0;display:inline-block;padding:7px 13px;border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);font-family:var(--display);font-weight:800;font-size:clamp(.76rem,1.7vw,1.05rem);line-height:1.1;letter-spacing:.02em;white-space:nowrap;color:var(--ink);pointer-events:none;transform:translate(-50%,-50%) rotate(var(--r,0deg));animation:floatUp 1.95s cubic-bezier(.22,1.1,.36,1) forwards;will-change:transform,opacity}
+  .note.is-bubble{padding:12px 20px;border-radius:18px;font-size:clamp(1rem,2.4vw,1.5rem);box-shadow:6px 6px 0 var(--ink);animation-duration:2.3s}
+  @keyframes floatUp{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(.2)}16%{opacity:1;transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1.14)}30%{transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-165%) rotate(calc(var(--r,0deg) + 22deg)) scale(1)}}
+  .note.is-drift{left:-30vw;top:26%;font-size:clamp(1rem,2.4vw,1.6rem);animation:driftAcross 9s linear forwards;transform:translate(-50%,-50%) rotate(-6deg)}
+  @keyframes driftAcross{0%{opacity:0;left:-30vw}8%{opacity:1}88%{opacity:1}100%{opacity:0;left:130vw}}
+  .spark{position:absolute;transform:translate(-50%,-50%);pointer-events:none;line-height:1;animation:sparkFade .85s ease-out forwards;will-change:transform,opacity}
+  @keyframes sparkFade{0%{opacity:1;transform:translate(-50%,-50%) scale(.6) rotate(0)}100%{opacity:0;transform:translate(calc(-50% + var(--sx,0px)),calc(-50% + var(--sy,-30px))) scale(1.15) rotate(40deg)}}
+  .flash{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:16px;text-align:center;background:rgba(20,18,26,.3);opacity:0;pointer-events:none}
+  .flash span{font-family:var(--display);font-weight:800;font-size:clamp(1.7rem,8vw,5.5rem);line-height:1;color:var(--yellow);-webkit-text-stroke:clamp(2px,.6vw,4px) var(--ink);paint-order:stroke fill;filter:drop-shadow(6px 6px 0 var(--pink));transform:rotate(-3deg)}
+  .flash.on{animation:flashPop 1.35s ease forwards}
+  @keyframes flashPop{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
+
+  /* ---------- karaoke capsule ---------- */
+  .karaoke{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:960;width:min(90vw,560px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+  .karaoke.is-on{opacity:1;visibility:visible}
+  .karaoke__pill{position:relative;width:100%;padding:9px 18px 11px;border:4px solid var(--ink);border-radius:24px;background:rgba(255,248,231,.95);box-shadow:7px 7px 0 var(--ink);transform:rotate(-2deg);text-align:center;overflow:hidden}
+  .karaoke__prev,.karaoke__next{display:block;font-family:var(--label);font-weight:700;font-size:clamp(.6rem,1.7vw,.76rem);letter-spacing:.04em;color:rgba(20,18,26,.42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+  .karaoke__prev{margin-bottom:1px;transition:transform .2s ease,opacity .2s ease}
+  .karaoke__next{margin-top:1px}
+  .karaoke__line{position:relative;display:block;text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(20px,5vw,40px);line-height:1.12;letter-spacing:.005em}
+  .karaoke__line.is-new{animation:lyricPop .22s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes lyricPop{0%{opacity:.35;transform:translateY(16px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
+  .karaoke__inner{position:relative;display:inline-block;white-space:nowrap;vertical-align:top}
+  .karaoke__base{display:inline-block;white-space:nowrap;color:rgba(20,18,26,.22)}
+  .karaoke__fill{position:absolute;left:0;top:0;bottom:0;width:0;overflow:hidden;pointer-events:none}
+  .karaoke__fillText{display:block;width:max-content;white-space:nowrap;color:transparent;background-image:linear-gradient(100deg,var(--pink),var(--purple) 42%,var(--cyan) 72%,var(--lime));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(1px 2px 0 rgba(20,18,26,.16))}
+  .karaoke__fillText .k-thank{display:inline-block;-webkit-text-fill-color:var(--pink);transform-origin:50% 80%;animation:thankWord .7s ease-in-out}
+  @keyframes thankWord{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.16) rotate(-3deg)}60%{transform:scale(1.04) rotate(2deg)}}
+
+  /* ---------- thank you moment ---------- */
+  #page.shake{animation:shakeIt .22s cubic-bezier(.36,.07,.19,.97) both}
+  @keyframes shakeIt{0%,100%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,1px)}}
+  .thank-flash{position:fixed;inset:0;z-index:930;display:grid;place-items:center;pointer-events:none;opacity:0;overflow:hidden}
+  .thank-flash span{font-family:var(--display);font-weight:800;font-size:14vw;line-height:.86;letter-spacing:-.02em;color:var(--cream);-webkit-text-stroke:clamp(2px,.5vw,6px) var(--ink);paint-order:stroke fill;transform:rotate(-4deg);white-space:nowrap}
+  .thank-flash.on{animation:thankFlash .7s ease forwards}
+  @keyframes thankFlash{0%{opacity:0;transform:scale(.94)}14%{opacity:1;transform:scale(1)}68%{opacity:1}100%{opacity:0;transform:scale(1.04)}}
+
+  /* ---------- calibration panel (hidden, T key) ---------- */
+  .dev{position:fixed;top:12px;left:12px;z-index:9990;width:min(76vw,262px);padding:10px 12px;border:3px solid var(--ink);border-radius:10px;background:rgba(255,248,231,.97);box-shadow:5px 5px 0 var(--ink);font-family:var(--label);font-size:11px;line-height:1.45;color:var(--ink);display:none;pointer-events:auto}
+  .dev.is-open{display:block}
+  .dev p{margin:0 0 2px}
+  .dev .dev__k{display:inline-block;min-width:44px;font-weight:700;opacity:.6;text-transform:uppercase;letter-spacing:.08em;font-size:9.5px}
+  .dev .dev__v{font-weight:700}
+  .dev__btns{display:flex;gap:6px;margin-top:7px}
+  .dev__btns button{flex:1 1 auto;padding:6px 2px;border:2px solid var(--ink);border-radius:6px;background:var(--yellow);font-family:var(--label);font-size:11px;font-weight:700;cursor:pointer}
+  .dev__btns button:hover{background:var(--lime)}
+  .dev__btns button:active{transform:translate(1px,1px)}
+
+  @media (max-width:560px){
+    .ribbon--1{transform:rotate(-1.5deg)}
+    .ribbon--2{transform:rotate(1deg)}
+    .gallery{gap:14px}
+    .polaroid{width:clamp(132px,42vw,190px);box-shadow:6px 6px 0 var(--ink)}
+    .polaroid .cap{font-size:.95rem}
+    .cta{border-radius:22px}
+    .scroll-hint{font-size:.66rem;padding:9px 14px;letter-spacing:.09em;gap:6px}
+    .karaoke__pill{padding:8px 12px 10px;border-radius:20px;box-shadow:5px 5px 0 var(--ink)}
+    .chip{max-width:56vw}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .blob,.track,.chip,.scroll-hint,.scroll-hint .arrow,.cta-holder,.ltr::after,.count.bump{animation:none!important}
+    .ltr.pop,.polaroid.wiggle,.polaroid.mega-bounce,.hero-title.mega,.cta.pressed,.hero-title.beat .hero-top,.hero-title.beat .ltr{animation:none!important}
+    .polaroid,.cta,.snd,.karaoke,.karaoke__prev{transition:none}
+    #page.shake,.polaroid.hop,.karaoke__line.is-new,.hero-lola.is-thank .ltr,.karaoke__fill .k-thank{animation:none!important}
+    .thank-flash.on{animation:flashFade .7s ease forwards!important}
+    .note{animation:fadeNote 1.6s ease forwards}
+    .note.is-drift{display:none}
+    .flash.on{animation:flashFade 1.6s ease forwards}
+    @keyframes fadeNote{0%{opacity:0}15%{opacity:1}75%{opacity:1}100%{opacity:0}}
+    @keyframes flashFade{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <span class="blob blob--1"></span><span class="blob blob--2"></span><span class="blob blob--3"></span>
+  <span class="blob blob--4"></span><span class="blob blob--5"></span><span class="grid"></span>
+</div>
+
+<div class="cluster" id="cluster">
+  <button id="muteVoice" class="snd" type="button" data-tip="voice" aria-label="Mute voice clip" aria-pressed="false"><span class="ico" aria-hidden="true">🎤</span></button>
+  <button id="muteSong" class="snd" type="button" data-tip="song" aria-label="Mute song" aria-pressed="false"><span class="ico" aria-hidden="true">🎵</span></button>
+</div>
+<button id="chip" class="chip" type="button" hidden aria-live="polite">🔊 tap to start</button>
+<button id="scrollHint" class="scroll-hint" type="button" aria-label="Scroll down for more thank you">MORE THANK YOU <span class="arrow" aria-hidden="true">↓</span></button>
+
+<div id="page">
+<main>
+  <section class="hero">
+    <h1 class="hero-title" id="heroTitle" aria-label="THANK YOU LOLA">
+      <span class="hero-top" aria-hidden="true">THANK YOU</span>
+      <span class="hero-lola" aria-hidden="true">
+        <span class="ltr" data-ch="L">L</span><span class="ltr" data-ch="O">O</span><span class="ltr" data-ch="L">L</span><span class="ltr" data-ch="A">A</span>
+      </span>
+    </h1>
+  </section>
+
+  <div class="ribbons" aria-hidden="true">
+    <div class="ribbon ribbon--1"><div class="track" id="trackA"></div></div>
+    <div class="ribbon ribbon--2"><div class="track" id="trackB"></div></div>
+  </div>
+
+  <section class="gallery-wrap"><div class="gallery" id="gallery"></div></section>
+
+  <section class="cta-wrap">
+    <div class="cta-holder"><button class="cta" id="cta" type="button">PRESS FOR MORE THANK YOU</button></div>
+    <p class="count" aria-live="polite">thank yous delivered: <span id="countNum">1</span></p>
+  </section>
+
+  <p class="made">made for Lola. only for Lola.</p>
+</main>
+</div>
+
+<div id="karaoke" class="karaoke" aria-hidden="true">
+  <div class="karaoke__pill">
+    <span class="karaoke__prev" id="kPrev"></span>
+    <span class="karaoke__line" id="kLine">
+      <span class="karaoke__inner" id="kInner"><span class="karaoke__base" id="kBase"></span><span class="karaoke__fill" id="kFillWrap"><span class="karaoke__fillText" id="kFill"></span></span></span>
+    </span>
+    <span class="karaoke__next" id="kNext"></span>
+  </div>
+</div>
+
+<div id="dev" class="dev" aria-hidden="true">
+  <p><span class="dev__k">line</span> <span class="dev__v" id="devLine">—</span></p>
+  <p><span class="dev__k">time</span> <span class="dev__v" id="devTime">0.00s</span></p>
+  <p><span class="dev__k">offset</span> <span class="dev__v" id="devOffset">0.0s</span></p>
+  <div class="dev__btns">
+    <button type="button" id="devMinus">-0.1s</button>
+    <button type="button" id="devPlus">+0.1s</button>
+    <button type="button" id="devCopy">copy</button>
+  </div>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div id="fx" aria-hidden="true"></div>
+<div id="flash" class="flash" aria-hidden="true"><span>THANK YOU LOLA!!</span></div>
+<div id="thankFlash" class="thank-flash" aria-hidden="true"><span>THANK YOU</span></div>
+<audio id="audio" src="assets/thank-you-lola.mp3" preload="auto"></audio>
+<audio id="song" src="assets/thank-u-next.mp3" preload="auto"></audio>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- the two knobs you can tune by hand ---------- */
+  var LYRIC_OFFSET_SEC = 0;   /* shifts ALL lines earlier/later. +0.5 = every line comes 0.5s later */
+  var INTRO_PAD = 4;          /* seconds with no lyric before the first line */
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var PALETTE = ['#FF3EA5', '#FFE34D', '#B4FF39', '#35E7FF', '#7B5CFF'];
+  var CONFETTI = ['#FF3EA5', '#FFE34D', '#B4FF39', '#35E7FF', '#7B5CFF', '#FFF8E7'];
+  var PHOTOS = ['assets/lola-1.jpeg', 'assets/lola-2.jpeg', 'assets/lola-3.jpeg'];
+
+  function $(s) { return document.querySelector(s); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function clampNum(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+  var fx = $('#fx');
+  var heroTitle = $('#heroTitle');
+  var page = $('#page');
+
+  /* remove a node when its animation ends, with a timer as a backstop */
+  function removeLater(el, ms) {
+    var done = false;
+    function kill() { if (done) return; done = true; el.remove(); }
+    el.addEventListener('animationend', kill);
+    window.setTimeout(kill, ms);
+  }
+
+  /* ---------- ribbons ---------- */
+  function fillTrack(track) {
+    if (!track) return;
+    var items = '';
+    for (var i = 0; i < 16; i++) items += '<span class="ri">THANK YOU LOLA <b aria-hidden="true">\u2605</b></span>';
+    track.innerHTML = '<span class="group">' + items + '</span><span class="group" aria-hidden="true">' + items + '</span>';
+  }
+  fillTrack($('#trackA'));
+  fillTrack($('#trackB'));
+
+  /* ---------- gallery ---------- */
+  var gallery = $('#gallery');
+  var cards = [];
+
+  function buildCard(src, i, total) {
+    var fan = (i - (total - 1) / 2) * 5;
+    var rot = clampNum(fan + rand(-3.5, 3.5), -14, 14);
+
+    var card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'polaroid';
+    card.style.setProperty('--rot', rot.toFixed(2) + 'deg');
+    card.style.setProperty('--fallback', PALETTE[i % PALETTE.length]);
+    card.setAttribute('aria-label', 'Pop a thank you for photo of Lola number ' + (i + 1));
+
+    var frame = document.createElement('span');
+    frame.className = 'frame';
+
+    var img = document.createElement('img');
+    img.src = src;
+    img.alt = 'Photo of Lola number ' + (i + 1) + ' \u2014 thank you Lola';
+    img.width = 800;
+    img.height = 1000;
+    img.decoding = 'async';
+    img.addEventListener('error', function () { card.classList.add('no-img'); });
+
+    var fallback = document.createElement('span');
+    fallback.className = 'fallback';
+    fallback.setAttribute('aria-hidden', 'true');
+    fallback.textContent = 'THANK YOU LOLA';
+
+    frame.appendChild(img);
+    frame.appendChild(fallback);
+
+    var cap = document.createElement('span');
+    cap.className = 'cap';
+    cap.textContent = 'THANK YOU LOLA';
+
+    card.appendChild(frame);
+    card.appendChild(cap);
+
+    card.addEventListener('click', function (e) {
+      e.stopPropagation();
+      card.classList.remove('wiggle');
+      void card.offsetWidth;
+      card.classList.add('wiggle');
+      var r = card.getBoundingClientRect();
+      spawnNote(r.left + r.width / 2, r.top + r.height * 0.3, 'bubble');
+      resetIdle();
+    });
+
+    return card;
+  }
+
+  if (gallery && PHOTOS.length) {
+    PHOTOS.forEach(function (src, i) {
+      var card = buildCard(src, i, PHOTOS.length);
+      gallery.appendChild(card);
+      cards.push(card);
+    });
+  }
+
+  /* ---------- floating notes ---------- */
+  function spawnNote(x, y, variant) {
+    if (!fx) return;
+    var live = fx.querySelectorAll('.note');
+    if (live.length >= 25) live[0].remove();
+
+    var bg = pick(PALETTE);
+    var el = document.createElement('span');
+    el.className = 'note' + (variant === 'bubble' ? ' is-bubble' : '');
+    el.textContent = 'THANK YOU LOLA';
+    el.style.left = clampNum(x, 96, Math.max(96, window.innerWidth - 96)) + 'px';
+    el.style.top = clampNum(y, 64, Math.max(64, window.innerHeight - 64)) + 'px';
+    el.style.background = bg;
+    el.style.color = bg === '#7B5CFF' ? '#FFF8E7' : '#14121A';
+    el.style.setProperty('--r', rand(-16, 16).toFixed(1) + 'deg');
+    fx.appendChild(el);
+    removeLater(el, 2600);
+  }
+
+  /* ---------- confetti ---------- */
+  var canvas = $('#confetti');
+  var ctx = canvas ? canvas.getContext('2d') : null;
+  var parts = [];
+  var raf = null;
+
+  function sizeCanvas() {
+    if (!canvas || !ctx) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.vy += 0.3;
+      p.vx *= 0.995;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      p.life -= 1;
+      if (p.life <= 0 || p.y > window.innerHeight + 60 || p.x < -80 || p.x > window.innerWidth + 80) {
+        parts.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.min(1, p.life / 30);
+      ctx.fillStyle = p.color;
+      if (p.shape === 'dot') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.shape === 'star') {
+        ctx.beginPath();
+        for (var s = 0; s < 10; s++) {
+          var radius = s % 2 === 0 ? p.w / 2 : p.w / 5;
+          var ang = (Math.PI / 5) * s - Math.PI / 2;
+          if (s === 0) ctx.moveTo(Math.cos(ang) * radius, Math.sin(ang) * radius);
+          else ctx.lineTo(Math.cos(ang) * radius, Math.sin(ang) * radius);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    if (parts.length) {
+      raf = window.requestAnimationFrame(tick);
+    } else {
+      raf = null;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+
+  function burst(x, y, count) {
+    if (!ctx || reduceMotion || parts.length > 240) return;
+    count = Math.min(count || 30, 60);
+    for (var i = 0; i < count; i++) {
+      var roll = Math.random();
+      var shape = roll < 0.22 ? 'star' : roll < 0.42 ? 'ribbon' : roll < 0.62 ? 'dot' : 'rect';
+      parts.push({
+        x: x, y: y,
+        vx: rand(-6.2, 6.2), vy: rand(-11, -3.6),
+        rot: rand(0, Math.PI * 2), vr: rand(-0.3, 0.3),
+        w: shape === 'ribbon' ? rand(3, 5) : rand(6, 12),
+        h: shape === 'ribbon' ? rand(15, 24) : rand(6, 14),
+        color: pick(CONFETTI), shape: shape,
+        life: Math.floor(rand(80, 150))
+      });
+    }
+    if (!raf) raf = window.requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', sizeCanvas);
+
+  /* ---------- karaoke: lyrics + sync engine ---------- */
+  var voice = $('#audio');
+  var song = $('#song');
+
+  var kCapsule = $('#karaoke');
+  var kLine = $('#kLine');
+  var kPrev = $('#kPrev');
+  var kBase = $('#kBase');
+  var kInner = $('#kInner');
+  var kFill = $('#kFill');
+  var kFillWrap = $('#kFillWrap');
+  var kNext = $('#kNext');
+  var capOn = false;
+  var capDead = !kCapsule;
+  var lyricMap = [];
+  var activeIdx = -1;
+  var lastSongTime = -1;
+  var lastHit = 0;
+  var lyricRaf = null;
+  var suppressHit = false;
+
+  var THANK_RE = /thank\s*(you|u)/i;
+
+  /* plain text lines -> [{text, stamp}]. Drops [Chorus] headers and keeps [mm:ss.xx] tags for timing only. */
+  function parseLyrics(list) {
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var raw = String(list[i]).trim();
+      if (!raw) continue;
+      if (/^\[[^\]]*\]$/.test(raw) && !/\d+\s*:\s*\d+/.test(raw)) continue;
+      var tag = /^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/.exec(raw);
+      var stamp = null;
+      var text = raw;
+      if (tag) {
+        stamp = (+tag[1]) * 60 + parseFloat(tag[2]);
+        text = tag[3].trim();
+      }
+      if (!text) continue;
+      out.push({ text: text, stamp: stamp, fired: false });
+    }
+    return out;
+  }
+
+  /* real timings from the track itself (3:27) - the words land on the vocals */
+  /* real timings from the track itself (3:27) - the words land on the vocals */
+  var RAW_LYRICS = parseLyrics([
+    '[00:07.96] Thought I\'d end up with Sean',
+    '[00:10.26] But he wasn\'t a match',
+    '[00:12.41] Wrote some songs about Ricky',
+    '[00:14.79] Now I listen and laugh',
+    '[00:16.93] Even almost got married',
+    '[00:19.22] And for Pete, I\'m so thankful',
+    '[00:21.27] Wish I could say "thank you" to Malcolm',
+    '[00:23.62] \'Cause he was an angel',
+    '[00:25.73] One taught me love',
+    '[00:27.94] One taught me patience',
+    '[00:30.13] And one taught me pain',
+    '[00:32.40] Now, I\'m so amazing',
+    '[00:34.59] Say I\'ve loved and I\'ve lost',
+    '[00:36.89] But that\'s not what I see',
+    '[00:39.16] So, look what I got',
+    '[00:41.36] Look at what you taught me',
+    '[00:43.73] And for that, I say',
+    '[00:45.44] Thank you, next',
+    '[00:47.54] Thank you, next',
+    '[00:49.72] Thank you, next',
+    '[00:51.67] I\'m so grateful for my ex',
+    '[00:54.48] Thank you, next',
+    '[00:56.50] Thank you, next',
+    '[00:58.74] Thank you, next',
+    '[01:02.07] Spend more time with my friends',
+    '[01:04.06] I ain\'t worried \'bout nothin\'',
+    '[01:06.27] Plus, I met someone else',
+    '[01:08.37] We\'re havin\' better discussions',
+    '[01:10.53] I know they say I move on too fast',
+    '[01:13.20] But this one gon\' last',
+    '[01:15.33] \'Cause her name is Ari',
+    '[01:17.70] And I\'m so good with that',
+    '[01:19.82] She taught me love',
+    '[01:21.83] She taught me patience',
+    '[01:24.04] She handles pain',
+    '[01:26.14] That amazing',
+    '[01:28.51] I\'ve loved and I\'ve lost',
+    '[01:30.66] But that\'s not what I see',
+    '[01:32.98] \'Cause look what I\'ve found',
+    '[01:35.16] Ain\'t no need for searching',
+    '[01:37.59] And for that, I say',
+    '[01:39.27] Thank you, next',
+    '[01:41.45] Thank you, next',
+    '[01:43.68] Thank you, next',
+    '[01:45.54] I\'m so grateful for my ex',
+    '[01:48.12] Thank you, next',
+    '[01:50.32] Thank you, next',
+    '[01:52.68] Thank you, next',
+    '[01:54.57] I\'m so grateful for my ex',
+    '[01:57.14] Thank you, next',
+    '[01:59.26] Thank you, next',
+    '[02:01.45] Thank you, next',
+    '[02:04.70] One day I\'ll walk down the aisle',
+    '[02:06.96] Holding hands with my mama',
+    '[02:09.11] I\'ll be thanking my dad',
+    '[02:11.37] \'Cause she grew from the drama',
+    '[02:13.44] Only wanna do it once, real bad',
+    '[02:16.08] Gon\' make that last',
+    '[02:18.12] God forbid something happens',
+    '[02:20.34] Least this song is a smash',
+    '[02:22.43] I\'ve got so much love',
+    '[02:24.51] Got so much patience',
+    '[02:26.66] I\'ve learned from the pain',
+    '[02:28.96] I turned out amazing',
+    '[02:31.35] I\'ve loved and I\'ve lost',
+    '[02:33.41] But that\'s not what I see',
+    '[02:35.77] \'Cause look what I\'ve found',
+    '[02:37.92] Ain\'t no need for searching',
+    '[02:40.39] And for that, I\'ll say',
+    '[02:42.03] Thank you, next',
+    '[02:44.12] Thank you, next',
+    '[02:46.47] Thank you, next',
+    '[02:48.29] I\'m so grateful for my ex',
+    '[02:51.00] Thank you, next',
+    '[02:53.11] Thank you, next',
+    '[02:55.32] Thank you, next',
+    '[02:57.22] I\'m so grateful for my ex',
+    '[03:00.00] Thank you, next',
+    '[03:02.19] Thank you, next',
+    '[03:04.36] Thank you, next',
+    '[03:06.76] Yeah, yee',
+    '[03:08.84] Thank you, next',
+    '[03:11.01] Thank you, next',
+    '[03:13.27] Thank you, next',
+    '[03:15.61] Yeah, yee'
+  ]);
+
+  if (!RAW_LYRICS.length) capDead = true;
+
+  /* build start/end for every line: real stamps if we have them, else weighted by character count */
+  function buildLyricMap() {
+    if (!RAW_LYRICS.length) return;
+    var dur = (song && isFinite(song.duration) && song.duration > 0) ? song.duration : 0;
+    var stamped = true;
+    for (var i = 0; i < RAW_LYRICS.length; i++) {
+      if (RAW_LYRICS[i].stamp === null) { stamped = false; break; }
+    }
+    var map = [];
+    if (stamped) {
+      RAW_LYRICS.forEach(function (line, idx) {
+        var end = idx + 1 < RAW_LYRICS.length ? RAW_LYRICS[idx + 1].stamp : (dur || line.stamp + 4);
+        map.push({ text: line.text, start: line.stamp, end: end, fired: false });
+      });
+    } else {
+      if (!dur) return; /* wait for loadedmetadata */
+      var weights = RAW_LYRICS.map(function (line) {
+        return Math.max(6, line.text.replace(/[^0-9a-z]/gi, '').length + 4);
+      });
+      var total = 0;
+      weights.forEach(function (w) { total += w; });
+      var span = Math.max(1, dur - INTRO_PAD);
+      var at = INTRO_PAD;
+      for (var j = 0; j < RAW_LYRICS.length; j++) {
+        var len = span * weights[j] / total;
+        map.push({ text: RAW_LYRICS[j].text, start: at, end: at + len, fired: false });
+        at += len;
+      }
+    }
+    if (dur) {
+      map.forEach(function (line) {
+        if (line.start > dur) line.start = dur;
+        if (line.end > dur) line.end = dur;
+      });
+    }
+    lyricMap = map;
+    activeIdx = -1;
+    lastSongTime = -1;
+    /* the song may already be playing while metadata just arrived */
+    if (song && !song.paused && !songMuted) {
+      suppressHit = true;
+      setCapsule(true);
+      startLyricLoop();
+    }
+  }
+
+  function resetFired() {
+    for (var i = 0; i < lyricMap.length; i++) lyricMap[i].fired = false;
+  }
+
+  /* first line whose start is <= t (binary search over start times) */
+  function lineAt(t) {
+    var n = lyricMap.length;
+    if (!n || t < lyricMap[0].start) return -1;
+    var lo = 0, hi = n - 1, found = 0;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (lyricMap[mid].start <= t) { found = mid; lo = mid + 1; } else { hi = mid - 1; }
+    }
+    return found;
+  }
+
+  function setCapsule(on) {
+    if (!kCapsule) return;
+    if (capDead) on = false;
+    if (on === capOn) return;
+    capOn = on;
+    kCapsule.classList.toggle('is-on', on);
+    kCapsule.setAttribute('aria-hidden', on ? 'false' : 'true');
+    document.body.classList.toggle('karaoke-on', on);
+  }
+
+  function escapeHTML(s) {
+    return s.replace(/[&<>"]/g, function (c) {
+      return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;';
+    });
+  }
+
+  function thanksMarkup(text) {
+    var safe = escapeHTML(text);
+    var m = THANK_RE.exec(safe);
+    if (!m) return safe;
+    return safe.slice(0, m.index) + '<span class="k-thank">' + m[0] + '</span>' +
+      safe.slice(m.index + m[0].length);
+  }
+
+  /* shrink the big line until the words fit the pill on one row */
+  function fitKaraoke() {
+    if (!kLine || !kInner) return;
+    var maxPx = Math.min(40, Math.max(20, window.innerWidth * 0.05));
+    var avail = kLine.clientWidth;
+    var size = maxPx;
+    var guard = 0;
+    kLine.style.fontSize = size.toFixed(1) + 'px';
+    while (avail > 0 && kInner.getBoundingClientRect().width > avail && size > 11 && guard < 80) {
+      size -= 0.5;
+      kLine.style.fontSize = size.toFixed(1) + 'px';
+      guard += 1;
+    }
+  }
+
+  function renderWaiting() {
+    if (!kBase || !kFill) return;
+    if (kPrev) kPrev.textContent = '';
+    kBase.textContent = RAW_LYRICS.length ? RAW_LYRICS[0].text : '';
+    kFill.innerHTML = '';
+    if (kNext) kNext.textContent = '';
+    fitKaraoke();
+    if (kFillWrap) kFillWrap.style.width = '0%';
+  }
+
+  function renderLine(idx, silent) {
+    var line = lyricMap[idx];
+    if (!line || !kBase || !kFill) return;
+
+    if (kPrev) kPrev.textContent = idx > 0 ? lyricMap[idx - 1].text : '';
+    if (kNext) kNext.textContent = idx + 1 < lyricMap.length ? lyricMap[idx + 1].text : '';
+    kBase.textContent = line.text;
+    kFill.innerHTML = thanksMarkup(line.text);
+    if (kFillWrap) kFillWrap.style.width = '0%';
+    fitKaraoke();
+
+    var word = kFill.querySelector('.k-thank');
+    if (word) {
+      var durMs = Math.max(400, Math.min(2600, (line.end - line.start) * 1000));
+      word.style.animationDuration = durMs.toFixed(0) + 'ms';
+    }
+
+    if (kLine && !reduceMotion) {
+      kLine.classList.remove('is-new');
+      void kLine.offsetWidth;
+      kLine.classList.add('is-new');
+    }
+
+    if (!silent && !line.fired && THANK_RE.test(line.text)) {
+      var now = Date.now();
+      if (now - lastHit > 1800) {
+        line.fired = true;
+        lastHit = now;
+        thankMoment();
+      }
+    }
+  }
+
+  function setFill(t) {
+    var line = lyricMap[activeIdx];
+    if (!line || !kFillWrap) return;
+    var len = Math.max(0.25, line.end - line.start);
+    var p = clampNum((t - line.start) / len, 0, 1);
+    kFillWrap.style.width = (p * 100).toFixed(2) + '%';
+  }
+
+  function startLyricLoop() {
+    if (lyricRaf !== null || capDead) return;
+    lyricRaf = window.requestAnimationFrame(lyricTick);
+  }
+
+  function stopLyricLoop() {
+    if (lyricRaf !== null) {
+      window.cancelAnimationFrame(lyricRaf);
+      lyricRaf = null;
+    }
+  }
+
+  /* one rAF loop reads song.currentTime; no timers drive the words */
+  function lyricTick() {
+    lyricRaf = null;
+    if (!song || capDead || song.paused || songMuted || !lyricMap.length) return;
+
+    var t = song.currentTime;
+    if (!song.paused) lastSongPos = t;
+    if (lastSongTime >= 0 && t + 0.5 < lastSongTime) activeIdx = -1; /* jump backwards: resync */
+    lastSongTime = t;
+
+    var idx = lineAt(t - LYRIC_OFFSET_SEC);
+    if (idx !== activeIdx) {
+      activeIdx = idx;
+      if (idx >= 0) {
+        renderLine(idx, suppressHit);
+        suppressHit = false;
+      } else {
+        renderWaiting();
+      }
+    }
+
+    setFill(t);
+    updateDevPanel(t);
+    lyricRaf = window.requestAnimationFrame(lyricTick);
+  }
+
+  /* ---------- the "thank you" moment ---------- */
+  var thankFlash = $('#thankFlash');
+  var heroLola = document.querySelector('.hero-lola');
+
+  function thankMoment() {
+    /* 1. screen shake on the page wrapper (fixed things stay put) */
+    if (page && !reduceMotion) {
+      page.classList.remove('shake');
+      void page.offsetWidth;
+      page.classList.add('shake');
+      window.setTimeout(function () { page.classList.remove('shake'); }, 260);
+    }
+
+    /* 2. LOLA flashes hot pink -> yellow and pops */
+    if (heroLola) {
+      heroLola.classList.remove('is-thank');
+      void heroLola.offsetWidth;
+      heroLola.classList.add('is-thank');
+      window.setTimeout(function () { heroLola.classList.remove('is-thank'); }, 440);
+    }
+
+    /* 3. giant outlined THANK YOU over everything */
+    if (thankFlash) {
+      thankFlash.classList.remove('on');
+      void thankFlash.offsetWidth;
+      thankFlash.classList.add('on');
+      window.setTimeout(function () { thankFlash.classList.remove('on'); }, 760);
+    }
+
+    /* 4. confetti from both bottom corners */
+    if (!reduceMotion) {
+      burst(26, window.innerHeight - 24, 40);
+      burst(window.innerWidth - 26, window.innerHeight - 24, 40);
+    }
+
+    /* 5. polaroids hop, 60ms apart */
+    if (!reduceMotion) {
+      cards.forEach(function (card, i) {
+        card.style.setProperty('--hd', (i * 60) + 'ms');
+        card.classList.remove('hop');
+        void card.offsetWidth;
+        card.classList.add('hop');
+        window.setTimeout(function () {
+          card.classList.remove('hop');
+          card.style.removeProperty('--hd');
+        }, 760 + i * 60);
+      });
+    }
+
+    /* 6. duck the song, drop the voice stinger, then bring the song back */
+    fadeVolume(song, SONG_DUCK, 150);
+    if (!voiceDead && !voiceMuted) {
+      stinging = true;
+      clearVoiceGap();
+      updateVoiceLevel(120);
+      try { voice.currentTime = 0; } catch (err) {}
+      var p = voice.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+      window.setTimeout(function () {
+        stinging = false;
+        updateVoiceLevel(300);
+        if (song && !song.paused) fadeVolume(song, SONG_VOL, 900);
+      }, 1250);
+    } else {
+      window.setTimeout(function () {
+        if (song && !song.paused) fadeVolume(song, SONG_VOL, 900);
+      }, 700);
+    }
+
+    /* 7. one big sticker rises out of the capsule */
+    if (kCapsule) {
+      var r = kCapsule.getBoundingClientRect();
+      spawnNote(r.left + r.width / 2, r.top + r.height / 2, 'bubble');
+    }
+    resetIdle();
+  }
+
+  /* ---------- calibration panel: press T (desktop only) ---------- */
+  var dev = $('#dev');
+  var devLine = $('#devLine');
+  var devTime = $('#devTime');
+  var devOffset = $('#devOffset');
+  var devOpen = false;
+
+  function devOffsetText() {
+    if (devOffset) devOffset.textContent = (LYRIC_OFFSET_SEC >= 0 ? '+' : '') + LYRIC_OFFSET_SEC.toFixed(1) + 's';
+  }
+
+  function updateDevPanel(t) {
+    if (!devOpen) return;
+    if (devLine) devLine.textContent = activeIdx >= 0 && lyricMap[activeIdx] ? lyricMap[activeIdx].text : '\u2014';
+    if (devTime) devTime.textContent = (t || 0).toFixed(2) + 's';
+  }
+
+  function toggleDev(force) {
+    if (!dev) return;
+    devOpen = typeof force === 'boolean' ? force : !devOpen;
+    dev.classList.toggle('is-open', devOpen);
+    dev.setAttribute('aria-hidden', devOpen ? 'false' : 'true');
+    devOffsetText();
+    if (devOpen && song) updateDevPanel(song.currentTime);
+  }
+
+  function nudgeOffset(delta) {
+    LYRIC_OFFSET_SEC = Math.round((LYRIC_OFFSET_SEC + delta) * 10) / 10;
+    devOffsetText();
+    activeIdx = -1;
+    suppressHit = true;
+    if (song && song.paused) updateDevPanel(song.currentTime);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!finePointer) return; /* phones have no keyboard: panel can never pop up there */
+    if (e.key === 't' || e.key === 'T') {
+      e.preventDefault();
+      toggleDev();
+    }
+  });
+
+  if ($('#devMinus')) {
+    $('#devMinus').addEventListener('click', function (e) { e.stopPropagation(); nudgeOffset(-0.1); });
+    $('#devPlus').addEventListener('click', function (e) { e.stopPropagation(); nudgeOffset(0.1); });
+    $('#devCopy').addEventListener('click', function (e) {
+      e.stopPropagation();
+      /* eslint-disable no-console */
+      console.log('LYRIC_OFFSET_SEC = ' + LYRIC_OFFSET_SEC.toFixed(1));
+    });
+  }
+
+  /* ---------- audio: voice loop + song ---------- */
+  var voiceBtn = $('#muteVoice');
+  var songBtn = $('#muteSong');
+  var cluster = $('#cluster');
+  var chip = $('#chip');
+
+  var VOICE_VOL = 0.55, VOICE_DUCK = 0.12, VOICE_STING = 0.9;
+  var SONG_VOL = 0.7, SONG_DUCK = 0.25;
+  var GAP_MS = 10000; /* 10 second silence between voice repeats */
+
+  var voiceMuted = false, songMuted = false;
+  var voiceDead = false, songDead = false;
+  var voiceStarted = false, songStarted = false;
+  var voiceStarting = false, songStarting = false;
+  var voiceGapTimer = null;
+  var stinging = false;
+  var lastSongPos = 0;   /* where the song was last heard, so a resume never jumps back */
+  var justEnded = false;
+
+  /* smooth volume move, with a timer backstop in case rAF stops (hidden tab) */
+  function fadeVolume(el, target, ms) {
+    if (!el) return;
+    var to = clampNum(target, 0, 1);
+    var token = (el.__fade = (el.__fade || 0) + 1);
+    if (!ms) { el.volume = to; return; }
+    var from = el.volume;
+    var t0 = window.performance.now();
+    function step(now) {
+      if (el.__fade !== token) return;
+      var k = Math.min(1, (now - t0) / ms);
+      el.volume = clampNum(from + (to - from) * k, 0, 1);
+      if (k < 1) window.requestAnimationFrame(step);
+    }
+    window.requestAnimationFrame(step);
+    window.setTimeout(function () { if (el.__fade === token) el.volume = to; }, ms + 150);
+  }
+
+  function songIsAudible() { return !!song && !songDead && !songMuted && !song.paused; }
+
+  function voiceTarget() {
+    if (voiceMuted) return 0;
+    if (stinging) return VOICE_STING;
+    return songIsAudible() ? VOICE_DUCK : VOICE_VOL;
+  }
+
+  function updateVoiceLevel(ms) {
+    if (!voice) return;
+    fadeVolume(voice, voiceTarget(), ms == null ? 400 : ms);
+  }
+
+  function updateChip() {
+    if (!chip) return;
+    var voiceOk = voiceDead || voiceMuted || voiceStarted;
+    var songOk = songDead || songMuted || songStarted;
+    chip.hidden = voiceOk && songOk;
+  }
+
+  function updateCluster() {
+    var any = false;
+    if (voiceBtn) {
+      voiceBtn.hidden = voiceDead;
+      if (!voiceDead) any = true;
+      voiceBtn.classList.toggle('is-muted', voiceMuted);
+      voiceBtn.setAttribute('aria-label', voiceMuted ? 'Unmute voice clip' : 'Mute voice clip');
+      voiceBtn.setAttribute('aria-pressed', voiceMuted ? 'true' : 'false');
+    }
+    if (songBtn) {
+      songBtn.hidden = songDead;
+      if (!songDead) any = true;
+      songBtn.classList.toggle('is-muted', songMuted);
+      songBtn.setAttribute('aria-label', songMuted ? 'Unmute song' : 'Mute song');
+      songBtn.setAttribute('aria-pressed', songMuted ? 'true' : 'false');
+    }
+    if (cluster) cluster.hidden = !any;
+  }
+
+  function clearVoiceGap() {
+    if (voiceGapTimer) { window.clearTimeout(voiceGapTimer); voiceGapTimer = null; }
+  }
+
+  function startVoice() {
+    if (!voice || voiceDead || voiceMuted || voiceStarting) return;
+    if (!voice.paused) return; /* already playing: never start a second copy */
+    voiceStarting = true;
+    var p = voice.play();
+    if (p && typeof p.then === 'function') {
+      p.then(function () {
+        voiceStarting = false;
+        if (voiceMuted) { voice.pause(); voice.muted = true; return; }
+        voiceStarted = true;
+        updateChip();
+        updateVoiceLevel(0);
+      }).catch(function () {
+        voiceStarting = false;
+        updateChip();
+      });
+    } else {
+      voiceStarting = false;
+      voiceStarted = true;
+      updateChip();
+    }
+  }
+
+  function startSong() {
+    if (!song || songDead || songMuted || songStarting) return;
+    if (!song.paused) return;
+    songStarting = true;
+    var p = song.play();
+    if (p && typeof p.then === 'function') {
+      p.then(function () {
+        songStarting = false;
+        if (songMuted) { song.pause(); song.muted = true; return; }
+        songStarted = true;
+        /* the browser sometimes forgets the position while muted: put it back */
+        if (!justEnded && lastSongPos > 1 && song.currentTime + 1.5 < lastSongPos) {
+          try { song.currentTime = lastSongPos; } catch (err) {}
+          activeIdx = -1;
+          lastSongTime = -1;
+          suppressHit = true;
+        }
+        updateChip();
+        updateVoiceLevel(0);
+      }).catch(function () {
+        songStarting = false;
+        updateChip();
+      });
+    } else {
+      songStarting = false;
+      songStarted = true;
+      updateChip();
+    }
+  }
+
+  function songFailed() {
+    if (songDead) return;
+    songDead = true;
+    capDead = true;
+    stopLyricLoop();
+    setCapsule(false);
+    if (kCapsule) {
+      kCapsule.classList.remove('is-on');
+      kCapsule.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('karaoke-on');
+    }
+    updateCluster();
+    updateChip();
+  }
+
+  if (voice) {
+    voice.volume = VOICE_VOL;
+    voice.addEventListener('error', function () {
+      voiceDead = true;
+      updateCluster();
+      updateChip();
+    });
+    voice.addEventListener('ended', function () {
+      voiceStarted = true;
+      clearVoiceGap();
+      if (voiceMuted || voiceDead) return;
+      voiceGapTimer = window.setTimeout(function () {
+        voiceGapTimer = null;
+        if (voiceMuted || voiceDead) return;
+        try { voice.currentTime = 0; } catch (err) {}
+        startVoice();
+      }, GAP_MS);
+    });
+  } else {
+    voiceDead = true;
+  }
+
+  if (song) {
+    song.volume = SONG_VOL;
+    song.addEventListener('error', songFailed);
+    song.addEventListener('loadedmetadata', buildLyricMap);
+    song.addEventListener('durationchange', buildLyricMap);
+    song.addEventListener('timeupdate', function () {
+      if (!song.paused) lastSongPos = song.currentTime;
+    });
+    song.addEventListener('seeked', function () {
+      lastSongPos = song.currentTime;
+      if (!song.paused && !songMuted && lyricMap.length) {
+        activeIdx = -1;
+        lastSongTime = -1;
+        suppressHit = true;
+        startLyricLoop();
+      }
+    });
+    song.addEventListener('play', function () {
+      updateVoiceLevel(300);
+      if (capDead || !lyricMap.length) return;
+      suppressHit = true;      /* resync to current time, no hit on resume */
+      activeIdx = -1;
+      lastSongTime = -1;
+      setCapsule(true);
+      startLyricLoop();
+    });
+    song.addEventListener('pause', function () {
+      lastSongPos = song.currentTime;
+      stopLyricLoop();
+      setCapsule(false);
+      stinging = false;
+      fadeVolume(song, SONG_VOL, 0);
+      updateVoiceLevel(400);
+    });
+    song.addEventListener('ended', function () {
+      /* loop = false: restart by hand so the lyric index can never drift */
+      justEnded = true;
+      lastSongPos = 0;
+      activeIdx = -1;
+      lastSongTime = -1;
+      resetFired();
+      try { song.currentTime = 0; } catch (err) {}
+      startSong();
+      window.setTimeout(function () { justEnded = false; }, 1500);
+    });
+  } else {
+    songFailed();
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!song || songDead) return;
+    if (document.hidden) { stopLyricLoop(); return; }
+    if (!song.paused && !songMuted && lyricMap.length) {
+      lastSongTime = -1;
+      activeIdx = -1;
+      suppressHit = true;
+      setCapsule(true);
+      startLyricLoop();
+    }
+  });
+
+  if (voiceBtn) {
+    voiceBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (voiceDead) return;
+      voiceMuted = !voiceMuted;
+      if (voiceMuted) {
+        clearVoiceGap();
+        stinging = false;
+        if (voice) { voice.muted = true; voice.pause(); }
+      } else {
+        if (voice) {
+          voice.muted = false;
+          if (voice.ended) {
+            try { voice.currentTime = 0; } catch (err) {}
+          }
+        }
+        startVoice();
+      }
+      updateVoiceLevel(0);
+      updateChip();
+      updateCluster();
+      resetIdle();
+    });
+  }
+
+  if (songBtn) {
+    songBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (songDead) return;
+      songMuted = !songMuted;
+      if (songMuted) {
+        if (song) { song.muted = true; song.pause(); }
+        stinging = false;
+      } else {
+        if (song) {
+          song.muted = false;
+          if (song.ended) {   /* only a real end may put the song back to the top */
+            try { song.currentTime = 0; } catch (err) {}
+            lastSongPos = 0;
+          }
+        }
+        startSong();
+      }
+      updateVoiceLevel(400);
+      updateChip();
+      updateCluster();
+      resetIdle();
+    });
+  }
+
+  if (chip) {
+    chip.addEventListener('click', function (e) {
+      e.stopPropagation();
+      startVoice();
+      startSong();
+      updateChip();
+      resetIdle();
+    });
+  }
+
+  /* a tap anywhere unlocks autoplay, except on the sound buttons */
+  document.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('#cluster')) return;
+    startVoice();
+    startSong();
+  }, true);
+
+  /* ---------- page clicks ---------- */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('button, a, input, textarea, select, label')) return;
+    spawnNote(e.clientX, e.clientY, 'sticker');
+    resetIdle();
+  });
+
+  /* ---------- hero letters ---------- */
+  var lastPop = 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.ltr'), function (ltr) {
+    function popLetter() {
+      if (reduceMotion) return;
+      var now = Date.now();
+      if (now - lastPop < 70) return;
+      lastPop = now;
+      ltr.classList.remove('pop');
+      void ltr.offsetWidth;
+      ltr.classList.add('pop');
+      var r = ltr.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, 14);
+    }
+    ltr.addEventListener('mouseenter', function () {
+      if (finePointer) popLetter();
+    });
+    ltr.addEventListener('pointerdown', popLetter);
+  });
+
+  /* ---------- CTA ---------- */
+  var cta = $('#cta');
+  var countNum = $('#countNum');
+  var delivered = 1;
+
+  if (cta) {
+    cta.addEventListener('click', function (e) {
+      e.stopPropagation();
+      delivered += 1;
+      if (countNum) countNum.textContent = String(delivered);
+      var pill = countNum ? countNum.parentElement : null;
+      if (pill) {
+        pill.classList.remove('bump');
+        void pill.offsetWidth;
+        pill.classList.add('bump');
+      }
+      var r = cta.getBoundingClientRect();
+      for (var i = 0; i < 3; i++) {
+        spawnNote(r.left + rand(12, r.width - 12), r.top + rand(10, r.height - 10), 'sticker');
+      }
+      burst(r.left + r.width / 2, r.top + r.height / 2, 40);
+      cta.classList.remove('pressed');
+      void cta.offsetWidth;
+      cta.classList.add('pressed');
+      resetIdle();
+    });
+  }
+
+  /* ---------- sparkle trail ---------- */
+  var lastSpark = 0;
+  if (finePointer && !reduceMotion && fx) {
+    window.addEventListener('pointermove', function (e) {
+      var now = window.performance.now();
+      if (now - lastSpark < 55) return;
+      lastSpark = now;
+      if (fx.querySelectorAll('.spark').length > 22) return;
+      var s = document.createElement('span');
+      s.className = 'spark';
+      s.textContent = pick(['\u2728', '\u2B50', '\uD83D\uDC96', '\uD83C\uDF1F', '\uD83D\uDCAB']);
+      s.style.left = e.clientX + 'px';
+      s.style.top = e.clientY + 'px';
+      s.style.fontSize = rand(10, 20).toFixed(0) + 'px';
+      s.style.setProperty('--sx', rand(-40, 40).toFixed(0) + 'px');
+      s.style.setProperty('--sy', rand(-70, -20).toFixed(0) + 'px');
+      fx.appendChild(s);
+      removeLater(s, 1000);
+    }, { passive: true });
+  }
+
+  /* ---------- easter egg ---------- */
+  var flash = $('#flash');
+  var typed = '';
+  var lastMega = 0;
+
+  function mega() {
+    if (flash) {
+      flash.classList.remove('on');
+      void flash.offsetWidth;
+      flash.classList.add('on');
+      flash.addEventListener('animationend', function () {
+        flash.classList.remove('on');
+      }, { once: true });
+    }
+    if (heroTitle && !reduceMotion) {
+      heroTitle.classList.remove('mega');
+      void heroTitle.offsetWidth;
+      heroTitle.classList.add('mega');
+      window.setTimeout(function () { heroTitle.classList.remove('mega'); }, 1150);
+    }
+    cards.forEach(function (card, i) {
+      card.style.setProperty('--d', (i * 90) + 'ms');
+      card.classList.remove('mega-bounce');
+      void card.offsetWidth;
+      card.classList.add('mega-bounce');
+      card.addEventListener('animationend', function () {
+        card.classList.remove('mega-bounce');
+        card.style.removeProperty('--d');
+      }, { once: true });
+    });
+    if (!reduceMotion) {
+      var wave = 0;
+      (function storm() {
+        if (wave >= 8) return;
+        wave += 1;
+        burst(rand(window.innerWidth * 0.1, window.innerWidth * 0.9), rand(window.innerHeight * 0.08, window.innerHeight * 0.5), 40);
+        window.setTimeout(storm, 140);
+      })();
+    }
+    resetIdle();
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (typeof e.key === 'string' && e.key.length === 1 && /[a-z]/i.test(e.key)) {
+      typed = (typed + e.key.toLowerCase()).slice(-8);
+      if (typed.indexOf('lola') !== -1) {
+        var now = Date.now();
+        if (now - lastMega > 2500) {
+          lastMega = now;
+          mega();
+        }
+      }
+    }
+  });
+
+  /* ---------- idle ---------- */
+  var idleTimer = null;
+  var idleOn = false;
+
+  function driftNote() {
+    if (!fx) return;
+    var el = document.createElement('span');
+    el.className = 'note is-drift';
+    el.textContent = 'thank you Lola';
+    el.style.background = pick(PALETTE);
+    el.style.color = '#14121A';
+    fx.appendChild(el);
+    removeLater(el, 11000);
+  }
+
+  function startIdle() {
+    if (idleOn) return;
+    idleOn = true;
+    if (heroTitle && !reduceMotion) heroTitle.classList.add('beat');
+    if (!reduceMotion) driftNote();
+  }
+
+  function resetIdle() {
+    if (idleOn && heroTitle) heroTitle.classList.remove('beat');
+    idleOn = false;
+    window.clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(startIdle, 20000);
+  }
+
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (type) {
+    document.addEventListener(type, resetIdle, { passive: true });
+  });
+
+  /* ---------- scroll hint ---------- */
+  var scrollHint = $('#scrollHint');
+
+  function updateHint() {
+    if (!scrollHint) return;
+    var hide = window.scrollY > 80;
+    scrollHint.classList.toggle('is-hidden', hide);
+    scrollHint.tabIndex = hide ? -1 : 0;
+  }
+
+  if (scrollHint) {
+    scrollHint.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var target = document.querySelector('.gallery-wrap') || document.querySelector('.ribbons');
+      var r = scrollHint.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, 18);
+      if (target) {
+        var jumpTo = target.getBoundingClientRect().top + window.scrollY;
+        var fromY = window.scrollY;
+        window.scrollTo({ top: jumpTo, behavior: reduceMotion ? 'auto' : 'smooth' });
+        if (!reduceMotion) {
+          window.setTimeout(function () {
+            if (Math.abs(window.scrollY - fromY) < 4) window.scrollTo(0, jumpTo);
+          }, 600);
+        }
+      }
+      scrollHint.classList.add('is-hidden');
+      scrollHint.tabIndex = -1;
+      resetIdle();
+    });
+    window.addEventListener('scroll', updateHint, { passive: true });
+    if ('IntersectionObserver' in window) {
+      var heroEl = document.querySelector('.hero');
+      if (heroEl) {
+        new IntersectionObserver(function (entries) {
+          var hide = entries[0].boundingClientRect.top < -80;
+          scrollHint.classList.toggle('is-hidden', hide);
+          scrollHint.tabIndex = hide ? -1 : 0;
+        }, { threshold: [0, 0.25, 0.5, 0.75, 1] }).observe(heroEl);
+      }
+    }
+    updateHint();
+  }
+
+  /* ---------- start ---------- */
+  sizeCanvas();
+  updateCluster();
+  updateChip();
+  devOffsetText();
+  buildLyricMap();
+  startVoice();
+  startSong();
+  resetIdle();
+
+  window.addEventListener('resize', function () {
+    if (capOn) fitKaraoke();
+  });
+
+  window.setTimeout(function () {
+    burst(window.innerWidth * 0.3, window.innerHeight * 0.36, 36);
+    burst(window.innerWidth * 0.7, window.innerHeight * 0.3, 30);
+  }, 400);
+})();
+</script>
+</body>
+</html>
