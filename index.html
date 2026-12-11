@@ -507,7 +507,7 @@
   var activeIdx = -1;
   var lastSongTime = -1;
   var lastHit = 0;
-  var lyricRaf = null;
+  var lyricTimer = null;
   var suppressHit = false;
 
   var THANK_RE = /thank\s*(you|u)/i;
@@ -778,20 +778,20 @@
   }
 
   function startLyricLoop() {
-    if (lyricRaf !== null || capDead) return;
-    lyricRaf = window.requestAnimationFrame(lyricTick);
+    if (lyricTimer !== null || capDead) return;
+    lyricTimer = window.setInterval(lyricTick, 100);
+    lyricTick();
   }
 
   function stopLyricLoop() {
-    if (lyricRaf !== null) {
-      window.cancelAnimationFrame(lyricRaf);
-      lyricRaf = null;
+    if (lyricTimer !== null) {
+      window.clearInterval(lyricTimer);
+      lyricTimer = null;
     }
   }
 
-  /* one rAF loop reads song.currentTime; no timers drive the words */
+  /* a plain timer reads song.currentTime; it keeps running when animation frames stop */
   function lyricTick() {
-    lyricRaf = null;
     if (!song || capDead || song.paused || songMuted || !lyricMap.length) return;
 
     var t = song.currentTime;
@@ -812,7 +812,6 @@
 
     setFill(t);
     updateDevPanel(t);
-    lyricRaf = window.requestAnimationFrame(lyricTick);
   }
 
   /* ---------- the "thank you" moment ---------- */
@@ -1124,6 +1123,7 @@
     song.addEventListener('playing', buildLyricMap);
     song.addEventListener('timeupdate', function () {
       if (!song.paused) lastSongPos = song.currentTime;
+      if (!song.paused && !songMuted) lyricTick();
     });
     song.addEventListener('seeked', function () {
       lastSongPos = song.currentTime;
@@ -1178,7 +1178,7 @@
         setCapsule(true);
         if (!playing) renderWaiting();   /* song still blocked: show the first line */
       }
-      if (playing && lyricRaf === null) startLyricLoop();
+      if (playing && lyricTimer === null) startLyricLoop();
     } else if (capOn) {
       setCapsule(false);
       stopLyricLoop();
