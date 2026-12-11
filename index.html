@@ -1024,6 +1024,7 @@
       p.then(function () {
         voiceStarting = false;
         if (voiceMuted) { voice.pause(); voice.muted = true; return; }
+        if (voice.paused) return; /* resolved but never really played: keep retrying */
         voiceStarted = true;
         updateVoiceLevel(0);
       }).catch(function () {
@@ -1051,6 +1052,7 @@
       p.then(function () {
         songStarting = false;
         if (songMuted) { song.pause(); song.muted = true; return; }
+        if (song.paused) return; /* resolved but never really played: keep retrying */
         songStarted = true;
         /* the browser sometimes forgets the position while muted: put it back */
         if (!justEnded && lastSongPos > 1 && song.currentTime + 1.5 < lastSongPos) {
@@ -1174,13 +1176,13 @@
     if (!song || songDead) return;
     var playing = !song.paused && !songMuted && songStarted;
     /* keep asking for autoplay until the browser really plays */
-    if (!songStarted && !songMuted) {
+    if (!songStarted && !songMuted && !autoMuted) {
       if (!song.paused && song.currentTime < 0.5 && song.readyState >= 2) {
         try { song.pause(); } catch (err) {}
       }
       if (song.paused) startSong();
     }
-    if (!voiceStarted && !voiceMuted && !voiceDead) startVoice();
+    if (!voiceStarted && !voiceMuted && !voiceDead && !autoMuted) startVoice();
     if (playing) {
       if (!lyricMap.length) buildLyricMap();
       if (!lyricMap.length) return;
@@ -1252,7 +1254,9 @@
 
   /* the first touch, key or scroll turns the sound on and starts both tracks */
   ['pointerdown', 'mousedown', 'pointerup', 'touchend', 'click', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(function (type) {
-    document.addEventListener(type, function () {
+    document.addEventListener(type, function (e) {
+      /* let sound buttons handle their own unlock, so they do not race */
+      if (e.target && e.target.closest && e.target.closest('button, a, input, textarea, select, label')) return;
       unlockSound();
       startVoice();
       startSong();
