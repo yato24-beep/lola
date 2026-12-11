@@ -47,12 +47,6 @@
   .snd::before{content:attr(data-tip);position:absolute;right:calc(100% + 9px);top:50%;transform:translateY(-50%) rotate(-2deg);padding:4px 9px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--cream);font-family:var(--label);font-weight:700;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;line-height:1.2;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
   .snd:hover::before,.snd:focus-visible::before{opacity:1}
 
-  .chip{position:fixed;top:122px;right:14px;z-index:9000;display:inline-flex;align-items:center;gap:6px;max-width:calc(100vw - 28px);padding:9px 14px;border:3px solid var(--ink);border-radius:999px;background:var(--pink);color:var(--cream);font-family:var(--label);font-weight:700;font-size:.8rem;cursor:pointer;box-shadow:3px 3px 0 var(--ink);animation:chipPulse 1.5s ease-in-out infinite}
-  .chip[hidden]{display:none}
-  .chip:hover{background:var(--purple)}
-  .chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-  .chip:focus-visible{outline:4px dashed var(--purple);outline-offset:4px}
-  @keyframes chipPulse{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.04)}}
 
   /* ---------- floating scroll hint ---------- */
   .scroll-hint{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:950;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border:3px solid var(--ink);border-radius:999px;background:var(--cream);color:var(--ink);font-family:var(--label);font-weight:700;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:4px 4px 0 var(--pink);transform:translateX(-50%) rotate(-2deg);animation:hintBob 2.6s ease-in-out infinite;transition:opacity .3s,visibility .3s,bottom .3s,background-color .15s,box-shadow .15s}
@@ -201,10 +195,9 @@
     .cta{border-radius:22px}
     .scroll-hint{font-size:.66rem;padding:9px 14px;letter-spacing:.09em;gap:6px}
     .karaoke__pill{padding:8px 12px 10px;border-radius:20px;box-shadow:5px 5px 0 var(--ink)}
-    .chip{max-width:56vw}
   }
   @media (prefers-reduced-motion:reduce){
-    .blob,.track,.chip,.scroll-hint,.scroll-hint .arrow,.cta-holder,.ltr::after,.count.bump{animation:none!important}
+    .blob,.track,.scroll-hint,.scroll-hint .arrow,.cta-holder,.ltr::after,.count.bump{animation:none!important}
     .ltr.pop,.polaroid.wiggle,.polaroid.mega-bounce,.hero-title.mega,.cta.pressed,.hero-title.beat .hero-top,.hero-title.beat .ltr{animation:none!important}
     .polaroid,.cta,.snd,.karaoke,.karaoke__prev{transition:none}
     #page.shake,.polaroid.hop,.karaoke__line.is-new,.hero-lola.is-thank .ltr,.karaoke__fill .k-thank{animation:none!important}
@@ -227,7 +220,6 @@
   <button id="muteVoice" class="snd" type="button" data-tip="voice" aria-label="Mute voice clip" aria-pressed="false"><span class="ico" aria-hidden="true">🎤</span></button>
   <button id="muteSong" class="snd" type="button" data-tip="song" aria-label="Mute song" aria-pressed="false"><span class="ico" aria-hidden="true">🎵</span></button>
 </div>
-<button id="chip" class="chip" type="button" hidden aria-live="polite">🔊 tap to start</button>
 <button id="scrollHint" class="scroll-hint" type="button" aria-label="Scroll down for more thank you">MORE THANK YOU <span class="arrow" aria-hidden="true">↓</span></button>
 
 <div id="page">
@@ -948,7 +940,6 @@
   var voiceBtn = $('#muteVoice');
   var songBtn = $('#muteSong');
   var cluster = $('#cluster');
-  var chip = $('#chip');
 
   var VOICE_VOL = 0.55, VOICE_DUCK = 0.12, VOICE_STING = 0.9;
   var SONG_VOL = 0.7, SONG_DUCK = 0.25;
@@ -960,6 +951,7 @@
   var voiceStarting = false, songStarting = false;
   var voiceGapTimer = null;
   var stinging = false;
+  var autoMuted = true;   /* start silent so the browser lets both tracks play at once */
   var lastSongPos = 0;   /* where the song was last heard, so a resume never jumps back */
   var justEnded = false;
 
@@ -981,7 +973,21 @@
     window.setTimeout(function () { if (el.__fade === token) el.volume = to; }, ms + 150);
   }
 
-  function songIsAudible() { return !!song && !songDead && !songMuted && !song.paused; }
+  function songIsAudible() { return !!song && !songDead && !songMuted && !autoMuted && !song.paused; }
+
+  /* the browser only allows sound after a touch, so we start muted and unmute on the first one */
+  function applyMuteState() {
+    if (voice) voice.muted = voiceMuted || autoMuted;
+    if (song) song.muted = songMuted || autoMuted;
+  }
+
+  function unlockSound() {
+    if (!autoMuted) return;
+    autoMuted = false;
+    applyMuteState();
+    if (!voiceMuted) startVoice();
+    if (!songMuted) startSong();
+  }
 
   function voiceTarget() {
     if (voiceMuted) return 0;
@@ -992,13 +998,6 @@
   function updateVoiceLevel(ms) {
     if (!voice) return;
     fadeVolume(voice, voiceTarget(), ms == null ? 400 : ms);
-  }
-
-  function updateChip() {
-    if (!chip) return;
-    var voiceOk = voiceDead || voiceMuted || voiceStarted;
-    var songOk = songDead || songMuted || songStarted;
-    chip.hidden = voiceOk && songOk;
   }
 
   function updateCluster() {
@@ -1034,16 +1033,13 @@
         voiceStarting = false;
         if (voiceMuted) { voice.pause(); voice.muted = true; return; }
         voiceStarted = true;
-        updateChip();
         updateVoiceLevel(0);
       }).catch(function () {
         voiceStarting = false;
-        updateChip();
       });
     } else {
       voiceStarting = false;
       voiceStarted = true;
-      updateChip();
     }
   }
 
@@ -1064,16 +1060,13 @@
           lastSongTime = -1;
           suppressHit = true;
         }
-        updateChip();
         updateVoiceLevel(0);
       }).catch(function () {
         songStarting = false;
-        updateChip();
       });
     } else {
       songStarting = false;
       songStarted = true;
-      updateChip();
     }
   }
 
@@ -1089,7 +1082,6 @@
       document.body.classList.remove('karaoke-on');
     }
     updateCluster();
-    updateChip();
   }
 
   if (voice) {
@@ -1097,7 +1089,6 @@
     voice.addEventListener('error', function () {
       voiceDead = true;
       updateCluster();
-      updateChip();
     });
     voice.addEventListener('ended', function () {
       voiceStarted = true;
@@ -1205,18 +1196,15 @@
       if (voiceMuted) {
         clearVoiceGap();
         stinging = false;
-        if (voice) { voice.muted = true; voice.pause(); }
+        if (voice) voice.pause();
       } else {
-        if (voice) {
-          voice.muted = false;
-          if (voice.ended) {
-            try { voice.currentTime = 0; } catch (err) {}
-          }
+        if (voice && voice.ended) {
+          try { voice.currentTime = 0; } catch (err) {}
         }
         startVoice();
       }
+      applyMuteState();
       updateVoiceLevel(0);
-      updateChip();
       updateCluster();
       resetIdle();
     });
@@ -1228,41 +1216,30 @@
       if (songDead) return;
       songMuted = !songMuted;
       if (songMuted) {
-        if (song) { song.muted = true; song.pause(); }
+        if (song) song.pause();
         stinging = false;
       } else {
-        if (song) {
-          song.muted = false;
-          if (song.ended) {   /* only a real end may put the song back to the top */
-            try { song.currentTime = 0; } catch (err) {}
-            lastSongPos = 0;
-          }
+        if (song && song.ended) {   /* only a real end may put the song back to the top */
+          try { song.currentTime = 0; } catch (err) {}
+          lastSongPos = 0;
         }
         startSong();
       }
+      applyMuteState();
       updateVoiceLevel(400);
-      updateChip();
       updateCluster();
       resetIdle();
     });
   }
 
-  if (chip) {
-    chip.addEventListener('click', function (e) {
-      e.stopPropagation();
+  /* the first touch, key or scroll turns the sound on and starts both tracks */
+  ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(function (type) {
+    document.addEventListener(type, function () {
+      unlockSound();
       startVoice();
       startSong();
-      updateChip();
-      resetIdle();
-    });
-  }
-
-  /* a tap anywhere unlocks autoplay, except on the sound buttons */
-  document.addEventListener('pointerdown', function (e) {
-    if (e.target.closest('#cluster')) return;
-    startVoice();
-    startSong();
-  }, true);
+    }, { capture: true, passive: true });
+  });
 
   /* ---------- page clicks ---------- */
   document.addEventListener('click', function (e) {
@@ -1476,9 +1453,9 @@
   /* ---------- start ---------- */
   sizeCanvas();
   updateCluster();
-  updateChip();
   devOffsetText();
   buildLyricMap();
+  applyMuteState();
   startVoice();
   startSong();
   resetIdle();
