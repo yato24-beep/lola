@@ -658,7 +658,6 @@
     /* the song may already be playing while metadata just arrived */
     if (song && !song.paused && !songMuted) {
       suppressHit = true;
-      setCapsule(true);
       startLyricLoop();
     }
   }
@@ -716,16 +715,6 @@
       kLine.style.fontSize = size.toFixed(1) + 'px';
       guard += 1;
     }
-  }
-
-  function renderWaiting() {
-    if (!kBase || !kFill) return;
-    if (kPrev) kPrev.textContent = '';
-    kBase.textContent = RAW_LYRICS.length ? RAW_LYRICS[0].text : '';
-    kFill.innerHTML = '';
-    if (kNext) kNext.textContent = '';
-    fitKaraoke();
-    if (kFillWrap) kFillWrap.style.width = '0%';
   }
 
   function renderLine(idx, silent) {
@@ -792,14 +781,17 @@
     lastSongTime = t;
 
     var idx = lineAt(t - LYRIC_OFFSET_SEC);
+    if (idx < 0) {
+      /* the song has not reached the first line yet: keep the card hidden */
+      if (capOn) setCapsule(false);
+      activeIdx = -1;
+      return;
+    }
+    if (!capOn) setCapsule(true);
     if (idx !== activeIdx) {
       activeIdx = idx;
-      if (idx >= 0) {
-        renderLine(idx, suppressHit);
-        suppressHit = false;
-      } else {
-        renderWaiting();
-      }
+      renderLine(idx, suppressHit);
+      suppressHit = false;
     }
 
     setFill(t);
@@ -951,7 +943,7 @@
   var voiceStarting = false, songStarting = false;
   var voiceGapTimer = null;
   var stinging = false;
-  var autoMuted = true;   /* start silent so the browser lets both tracks play at once */
+  var autoMuted = false;  /* set to true only if the browser refuses sound without a touch */
   var lastSongPos = 0;   /* where the song was last heard, so a resume never jumps back */
   var justEnded = false;
 
@@ -1036,6 +1028,11 @@
         updateVoiceLevel(0);
       }).catch(function () {
         voiceStarting = false;
+        if (!autoMuted && !voiceMuted) {
+          autoMuted = true;
+          applyMuteState();
+          startVoice();
+        }
       });
     } else {
       voiceStarting = false;
@@ -1063,6 +1060,12 @@
         updateVoiceLevel(0);
       }).catch(function () {
         songStarting = false;
+        /* the browser wants a touch first: start silent, sound comes on later */
+        if (!autoMuted && !songMuted) {
+          autoMuted = true;
+          applyMuteState();
+          startSong();
+        }
       });
     } else {
       songStarting = false;
@@ -1131,7 +1134,6 @@
       suppressHit = true;      /* resync to current time, no hit on resume */
       activeIdx = -1;
       lastSongTime = -1;
-      setCapsule(true);
       startLyricLoop();
     });
     song.addEventListener('pause', function () {
@@ -1161,18 +1163,13 @@
   window.setInterval(function () {
     if (!song || songDead) return;
     var playing = !song.paused && !songMuted;
-    var notStarted = song.paused && !songMuted && song.currentTime < 0.5;
     /* keep asking for autoplay until the browser says yes */
     if (!playing && !songMuted && !songStarted && song.currentTime < 0.5) startSong();
     if (!voiceStarted && !voiceMuted && !voiceDead) startVoice();
-    if (playing || notStarted) {
+    if (playing) {
       if (!lyricMap.length) buildLyricMap();
       if (!lyricMap.length) return;
-      if (!capOn) {
-        setCapsule(true);
-        if (!playing) renderWaiting();   /* song still blocked: show the first line */
-      }
-      if (playing && lyricTimer === null) startLyricLoop();
+      if (lyricTimer === null) startLyricLoop();
     } else if (capOn) {
       setCapsule(false);
       stopLyricLoop();
@@ -1186,7 +1183,6 @@
       lastSongTime = -1;
       activeIdx = -1;
       suppressHit = true;
-      setCapsule(true);
       startLyricLoop();
     } else if (!songStarted && !songMuted) {
       startSong();
