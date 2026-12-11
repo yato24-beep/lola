@@ -1162,6 +1162,9 @@
     if (!song || songDead) return;
     var playing = !song.paused && !songMuted;
     var notStarted = song.paused && !songMuted && song.currentTime < 0.5;
+    /* keep asking for autoplay until the browser says yes */
+    if (!playing && !songMuted && !songStarted && song.currentTime < 0.5) startSong();
+    if (!voiceStarted && !voiceMuted && !voiceDead) startVoice();
     if (playing || notStarted) {
       if (!lyricMap.length) buildLyricMap();
       if (!lyricMap.length) return;
@@ -1185,6 +1188,8 @@
       suppressHit = true;
       setCapsule(true);
       startLyricLoop();
+    } else if (!songStarted && !songMuted) {
+      startSong();
     }
   });
 
